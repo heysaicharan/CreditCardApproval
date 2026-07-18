@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Card Application Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand"><span class="emoji">🏦</span><span class="label">CREDIT SCORE INC.</span></div>
+      <button class="nav-item active" data-view="view-apply">
+        <span>📝</span><span class="label">Apply for Card</span>
+      </button>
+      <button class="nav-item" data-view="view-performance">
+        <span>📊</span><span class="label">Model Performance</span>
+      </button>
+      <button class="nav-item" data-view="view-insights">
+        <span>📈</span><span class="label">Dataset Insights</span>
+      </button>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main-content">
+      <div class="topbar">
+        <h1>Credit Card Application Portal</h1>
+        <span class="model-badge">Model: {{ champion_name }}</span>
+      </div>
+
+      <!-- Applicant Demographics Form -->
+      <section id="view-apply" class="view-panel active">
+        <div class="card">
+          <div class="card-heading">Applicant Demographics Form</div>
+          <p class="card-subtitle">Enter the applicant's details to receive an instant, model-driven credit decision.</p>
+
+          <form action="{{ url_for('predict') }}" method="POST">
+            <div class="form-grid">
+              <div class="field">
+                <label for="code_gender">Gender</label>
+                <select name="code_gender" id="code_gender">
+                  <option value="F" selected>Female</option>
+                  <option value="M">Male</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="age">Age (years)</label>
+                <input type="number" name="age" id="age" min="18" max="100" step="1" value="35" required />
+              </div>
+
+              <div class="field">
+                <label for="flag_own_car">Owns a Car?</label>
+                <select name="flag_own_car" id="flag_own_car">
+                  <option value="N" selected>No</option>
+                  <option value="Y">Yes</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="flag_own_realty">Owns Real Estate?</label>
+                <select name="flag_own_realty" id="flag_own_realty">
+                  <option value="Y" selected>Yes</option>
+                  <option value="N">No</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="amt_income_total">Total Annual Income (INR)</label>
+                <input type="number" name="amt_income_total" id="amt_income_total" min="0" step="1000" value="150000" required />
+              </div>
+              <div class="field">
+                <label for="name_income_type">Income Source Classification</label>
+                <select name="name_income_type" id="name_income_type">
+                  <option value="Working" selected>Working Class</option>
+                  <option value="Commercial associate">Commercial Associate</option>
+                  <option value="Pensioner">Pensioner</option>
+                  <option value="State servant">State Servant</option>
+                  <option value="Student">Student</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="name_education_type">Highest Education Attained</label>
+                <select name="name_education_type" id="name_education_type">
+                  <option value="Secondary / secondary special" selected>Secondary / High School</option>
+                  <option value="Higher education">Higher Education</option>
+                  <option value="Incomplete higher">Incomplete Higher</option>
+                  <option value="Lower secondary">Lower Secondary</option>
+                  <option value="Academic degree">Academic Degree</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="name_housing_type">Housing Type</label>
+                <select name="name_housing_type" id="name_housing_type">
+                  <option value="House / apartment" selected>House / Apartment</option>
+                  <option value="With parents">With Parents</option>
+                  <option value="Municipal apartment">Municipal Apartment</option>
+                  <option value="Rented apartment">Rented Apartment</option>
+                  <option value="Office apartment">Office Apartment</option>
+                  <option value="Co-op apartment">Co-op Apartment</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cnt_children">Number of Children</label>
+                <input type="number" name="cnt_children" id="cnt_children" min="0" max="10" value="0" />
+              </div>
+              <div class="field">
+                <label for="cnt_fam_members">Total Family Members</label>
+                <input type="number" name="cnt_fam_members" id="cnt_fam_members" min="1" max="12" value="2" />
+              </div>
+
+              <div class="field">
+                <label for="occupation_type">Occupation Field</label>
+                <select name="occupation_type" id="occupation_type">
+                  <option value="" selected>Not Specified / Unknown</option>
+                  <option value="Laborers">Laborers</option>
+                  <option value="Core staff">Core Staff</option>
+                  <option value="Sales staff">Sales Staff</option>
+                  <option value="Managers">Managers</option>
+                  <option value="Drivers">Drivers</option>
+                  <option value="High skill tech staff">High Skill Tech Staff</option>
+                  <option value="Accountants">Accountants</option>
+                  <option value="Medicine staff">Medicine Staff</option>
+                  <option value="Cooking staff">Cooking Staff</option>
+                  <option value="Security staff">Security Staff</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="employment_status">Employment Status</label>
+                <select name="employment_status" id="employment_status">
+                  <option value="employed" selected>Employed</option>
+                  <option value="unemployed">Unemployed / Retired</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="years_employed">Years of Employment</label>
+                <input type="number" name="years_employed" id="years_employed" min="0" max="50" step="0.5" value="3.5" />
+              </div>
+              <div class="field">
+                <label for="name_family_status">Family Status</label>
+                <select name="name_family_status" id="name_family_status">
+                  <option value="Married" selected>Married</option>
+                  <option value="Single / not married">Single / Not Married</option>
+                  <option value="Civil marriage">Civil Marriage</option>
+                  <option value="Separated">Separated</option>
+                  <option value="Widow">Widow</option>
+                </select>
+              </div>
+
+              <div class="field full-width">
+                <label>Contact Coordinate Flags</label>
+                <div class="checkbox-row">
+                  <label><input type="checkbox" name="flag_work_phone" /> Work Phone</label>
+                  <label><input type="checkbox" name="flag_phone" checked /> Personal Phone</label>
+                  <label><input type="checkbox" name="flag_email" /> Email Coordinates</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Evaluate Credit Score</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Model Performance -->
+      <section id="view-performance" class="view-panel">
+        <h2 class="view-title">Model Tuning &amp; Performance</h2>
+        <div class="card">
+          <div class="card-heading">Model Tuning &amp; Evaluation Performance</div>
+          <p class="card-subtitle">Evaluation of machine learning algorithms tested on the held-out stratified test dataset.</p>
+
+          {% if metrics_records %}
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Model Classifier</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in metrics_records %}
+              <tr class="{{ 'champion-row' if 'Champion' in row['Model Classifier'] else '' }}">
+                <td>{{ row['Model Classifier'] }}{% if 'Champion' in row['Model Classifier'] %}<span class="champion-pill">Champion</span>{% endif %}</td>
+                <td>{{ '%.2f' % row['Accuracy'] }}%</td>
+                <td>{{ '%.2f' % row['Precision'] }}%</td>
+                <td>{{ '%.2f' % row['Recall'] }}%</td>
+                <td>{{ '%.4f' % row['F1-Score'] }}</td>
+                <td>{{ '%.4f' % row['ROC-AUC'] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p>No metrics found yet — run <code>python build_assets.py</code> to train the models and generate this table.</p>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <div class="card-heading">Model Accuracy &amp; Recall Comparison Plot</div>
+          <img class="plot-img" src="{{ url_for('static', filename='images/plots/07_model_comparison.png') }}" alt="Model comparison plot" onerror="this.style.display='none'"/>
+        </div>
+
+        <div class="plot-grid">
+          <div class="card">
+            <div class="card-heading">Confusion Matrix</div>
+            <img class="plot-img" src="{{ url_for('static', filename='images/plots/08_best_model_confusion_matrix.png') }}" alt="Confusion matrix" onerror="this.style.display='none'"/>
+          </div>
+          <div class="card">
+            <div class="card-heading">Feature Importances</div>
+            <img class="plot-img" src="{{ url_for('static', filename='images/plots/09_feature_importances.png') }}" alt="Feature importances" onerror="this.style.display='none'"/>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dataset Insights -->
+      <section id="view-insights" class="view-panel">
+        <h2 class="view-title">Dataset Distributions &amp; Insights</h2>
+        <div class="card">
+          <div class="card-heading">Exploratory Data Analysis (EDA) Insights</div>
+          <p class="card-subtitle">Historical characteristics of applicant demographics and default behaviors.</p>
+
+          <div class="plot-grid">
+            <div>
+              <p style="text-align:center; font-size:0.8rem; color:var(--text-muted);">Delinquency (Rejection) Class Ratio</p>
+              <img class="plot-img" src="{{ url_for('static', filename='images/plots/01_target_distribution.png') }}" alt="Target distribution" onerror="this.style.display='none'"/>
+            </div>
+            <div>
+              <p style="text-align:center; font-size:0.8rem; color:var(--text-muted);">Default Delinquency by Education Level</p>
+              <img class="plot-img" src="{{ url_for('static', filename='images/plots/05_rejection_by_education.png') }}" alt="Rejection rate by education" onerror="this.style.display='none'"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="plot-grid">
+          <div class="card">
+            <div class="card-heading">Income Distribution by Risk</div>
+            <img class="plot-img" src="{{ url_for('static', filename='images/plots/02_income_distribution.png') }}" alt="Income distribution" onerror="this.style.display='none'"/>
+          </div>
+          <div class="card">
+            <div class="card-heading">Correlation Heatmap</div>
+            <img class="plot-img" src="{{ url_for('static', filename='images/plots/06_correlation_heatmap.png') }}" alt="Correlation heatmap" onerror="this.style.display='none'"/>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

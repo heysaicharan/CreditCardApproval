@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluation Assessment</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    body { background: var(--bg-page); }
+    .result-shell { max-width: 640px; margin: 48px auto; padding: 0 20px; }
+    .result-header { text-align: center; margin-bottom: 28px; }
+    .result-header h1 { margin: 0 0 4px 0; font-size: 1.6rem; }
+    .result-header p { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+
+    .status-banner {
+      text-align: center; font-weight: 700; font-size: 1rem;
+      padding: 14px; border-radius: 8px; margin-bottom: 28px;
+    }
+    .status-approved { background: var(--accent-green-bg); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .status-rejected { background: var(--accent-red-bg); color: var(--accent-red); border: 1px solid var(--accent-red); }
+
+    .gauge-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 8px; }
+    .gauge-value { font-size: 2rem; font-weight: 800; }
+    .gauge-label { font-size: 0.68rem; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; margin-top: -6px; }
+
+    .risk-row { text-align: center; margin: 18px 0 28px 0; font-size: 0.88rem; color: var(--text-muted); }
+    .risk-badge {
+      font-weight: 700; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem;
+    }
+    .risk-low { background: var(--accent-green-bg); color: var(--accent-green); }
+    .risk-medium { background: var(--accent-amber-bg); color: var(--accent-amber); }
+    .risk-high { background: var(--accent-red-bg); color: var(--accent-red); }
+
+    .profile-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 12px;
+    }
+    .profile-item .label { font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+    .profile-item .value { font-size: 0.92rem; font-weight: 600; margin-top: 2px; }
+
+    .rationale-box {
+      background: #6b7280; color: #fff; border-radius: 8px; padding: 16px 18px; margin-top: 24px; font-size: 0.85rem; line-height: 1.5;
+    }
+    .rationale-box .title { font-weight: 700; margin-bottom: 6px; }
+
+    .return-link { display: block; text-align: center; margin-top: 28px; color: var(--accent-blue); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+    .return-link:hover { text-decoration: underline; }
+
+    circle.gauge-progress {
+      transition: stroke-dashoffset 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="result-shell">
+    <div class="result-header">
+      <h1>Evaluation Assessment</h1>
+      <p>Underwritten by Machine Learning Credit Underwriter</p>
+    </div>
+
+    <div class="status-banner {{ 'status-approved' if result.prediction == 0 else 'status-rejected' }}">
+      {{ '✓' if result.prediction == 0 else '✗' }} {{ result.status_label }}
+    </div>
+
+    <div class="gauge-wrap">
+      <svg width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="90" cy="90" r="78" fill="none" stroke="#e5e9f2" stroke-width="14" />
+        <circle
+          class="gauge-progress"
+          cx="90" cy="90" r="78" fill="none"
+          stroke="{{ '#1f9d6b' if result.prediction == 0 else '#d13b3b' }}"
+          stroke-width="14"
+          stroke-linecap="round"
+          transform="rotate(-90 90 90)"
+          stroke-dasharray="{{ 489.8 }}"
+          stroke-dashoffset="{{ 489.8 }}"
+          id="gaugeCircle"
+          data-target-offset="{{ 489.8 * (1 - result.approval_score / 100) }}"
+        />
+        <text x="90" y="84" text-anchor="middle" font-size="30" font-weight="800" fill="{{ '#1f9d6b' if result.prediction == 0 else '#d13b3b' }}">{{ result.approval_score }}%</text>
+        <text x="90" y="104" text-anchor="middle" font-size="9.5" letter-spacing="0.5" fill="#6b7280">APPROVAL</text>
+        <text x="90" y="116" text-anchor="middle" font-size="9.5" letter-spacing="0.5" fill="#6b7280">PROBABILITY</text>
+      </svg>
+    </div>
+
+    <div class="risk-row">
+      Risk Classification:
+      <span class="risk-badge {{ 'risk-low' if result.risk_category == 'Low Risk' else ('risk-medium' if result.risk_category == 'Medium Risk' else 'risk-high') }}">
+        {{ result.risk_category }}
+      </span>
+    </div>
+
+    <div class="card">
+      <div class="card-heading">Profile Summary</div>
+      <div class="profile-grid">
+        <div class="profile-item"><div class="label">Annual Income</div><div class="value">{{ result.profile.annual_income }}</div></div>
+        <div class="profile-item"><div class="label">Applicant Age</div><div class="value">{{ result.profile.applicant_age }}</div></div>
+        <div class="profile-item"><div class="label">Employment Duration</div><div class="value">{{ result.profile.employment_duration }}</div></div>
+        <div class="profile-item"><div class="label">Education Level</div><div class="value">{{ result.profile.education_level }}</div></div>
+      </div>
+
+      <div class="rationale-box">
+        <div class="title">Decision Rationale:</div>
+        {{ result.rationale }}
+      </div>
+    </div>
+
+    <a href="{{ url_for('home') }}" class="return-link">Return to Dashboard</a>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const circle = document.getElementById("gaugeCircle");
+      const targetOffset = parseFloat(circle.getAttribute("data-target-offset"));
+      requestAnimationFrame(() => {
+        setTimeout(() => { circle.style.strokeDashoffset = targetOffset; }, 60);
+      });
+    });
+  </script>
+</body>
+</html>
